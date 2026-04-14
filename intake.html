@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Fitness — Client Intake</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #0A0A08; color: #F5F0E8; font-family: Georgia, serif; min-height: 100vh; }
+button { cursor: pointer; font-family: Georgia, serif; border: none; outline: none; }
+input, select, textarea { outline: none; font-family: Georgia, serif; }
+
+.glow { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,107,53,0.08) 0%, transparent 55%); pointer-events: none; z-index: 0; }
+
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 20px 60px; position: relative; z-index: 1; }
+
+/* HEADER */
+.sf-header { padding: 28px 0 24px; text-align: center; }
+.sf-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.sf-logo-eye { font-size: 10px; letter-spacing: 5px; font-family: monospace; text-transform: uppercase; color: rgba(255,107,53,0.7); }
+.sf-logo-icon { animation: spin 6s linear infinite; }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* PROGRESS */
+.prog-wrap { margin-bottom: 32px; }
+.prog-labels { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.prog-step { font-size: 9px; font-family: monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.15); transition: color 0.3s; }
+.prog-step.active { color: #FF6B35; }
+.prog-step.done { color: rgba(255,255,255,0.3); }
+.prog-bar { height: 3px; background: rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden; }
+.prog-fill { height: 100%; background: #FF6B35; border-radius: 10px; transition: width 0.4s ease; }
+
+/* SECTIONS */
+.section { display: none; animation: fadeUp 0.35s ease; }
+.section.active { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+.sec-eyebrow { font-size: 10px; letter-spacing: 4px; color: rgba(255,107,53,0.7); text-transform: uppercase; font-family: monospace; margin-bottom: 8px; }
+.sec-title { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 8px; }
+.sec-title span { color: #FF6B35; }
+.sec-sub { font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.7; margin-bottom: 28px; }
+
+/* FIELDS */
+.f-field { margin-bottom: 18px; }
+label { display: block; font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; font-family: monospace; margin-bottom: 6px; }
+.req { color: #FF6B35; }
+input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea {
+  width: 100%; padding: 13px 15px; border-radius: 12px;
+  background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.09);
+  color: #F5F0E8; font-size: 14px; transition: border-color 0.2s;
+  appearance: none; -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus { border-color: rgba(255,107,53,0.5); background: rgba(255,107,53,0.04); }
+input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+textarea { resize: none; line-height: 1.6; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; color-scheme: dark; }
+
+.f-row { display: flex; gap: 12px; }
+.f-row .f-field { flex: 1; }
+
+/* CHOICE BUTTONS */
+.choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.choice-btn { padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); text-align: left; display: flex; align-items: center; gap: 12px; transition: all 0.15s; font-size: 13px; }
+.choice-btn.sel { background: rgba(255,107,53,0.1); border-color: #FF6B35; color: #F5F0E8; }
+.choice-e { font-size: 20px; flex-shrink: 0; }
+.choice-chk { margin-left: auto; color: #FF6B35; display: none; font-size: 14px; }
+.choice-btn.sel .choice-chk { display: block; }
+
+.choices-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.choice-chip { padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); font-size: 12px; transition: all 0.15s; }
+.choice-chip.sel { background: rgba(255,107,53,0.1); border-color: #FF6B35; color: #F5F0E8; }
+
+/* SCALE */
+.scale-wrap { margin-bottom: 18px; }
+.scale-btns { display: flex; gap: 6px; margin-bottom: 6px; }
+.scale-btn { flex: 1; height: 40px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); font-size: 13px; font-weight: 700; font-family: monospace; transition: all 0.15s; }
+.scale-btn.sel { background: rgba(255,107,53,0.15); border-color: #FF6B35; color: #FF6B35; }
+.scale-labels { display: flex; justify-content: space-between; }
+.scale-label { font-size: 9px; color: rgba(255,255,255,0.2); font-family: monospace; }
+
+/* NAV BUTTONS */
+.btn-row { display: flex; gap: 10px; margin-top: 28px; }
+.back-btn { flex: 0 0 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); color: rgba(255,255,255,0.4); font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.next-btn { flex: 1; padding: 16px; border-radius: 50px; background: #FF6B35; color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 6px 22px rgba(255,107,53,0.35); transition: all 0.2s; }
+.next-btn:disabled { background: rgba(255,255,255,0.06); box-shadow: none; color: rgba(255,255,255,0.2); cursor: not-allowed; }
+.next-btn.full { flex: 1; }
+
+/* INTRO */
+.intro-icon { font-size: 52px; margin-bottom: 16px; text-align: center; }
+.intro-title { font-size: 38px; font-weight: 900; letter-spacing: -1px; line-height: 1.1; margin-bottom: 14px; text-align: center; }
+.intro-title span { color: #FF6B35; }
+.intro-body { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 28px; text-align: center; }
+.intro-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+.intro-pill { padding: 6px 13px; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: rgba(255,255,255,0.35); font-family: monospace; }
+.start-btn { width: 100%; padding: 18px; border-radius: 50px; background: #FF6B35; color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 8px 28px rgba(255,107,53,0.4); }
+.intro-note { text-align: center; margin-top: 12px; font-size: 11px; color: rgba(255,255,255,0.2); font-family: monospace; }
+
+/* SUCCESS */
+.success-wrap { text-align: center; padding: 48px 0; display: none; animation: fadeUp 0.4s ease; }
+.success-icon { font-size: 56px; margin-bottom: 20px; }
+.success-title { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 12px; }
+.success-title span { color: #FF6B35; }
+.success-body { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 32px; }
+.success-box { padding: 18px; border-radius: 13px; background: rgba(255,107,53,0.07); border: 1px solid rgba(255,107,53,0.2); margin-bottom: 10px; text-align: left; }
+.success-box-label { font-size: 9px; letter-spacing: 2px; color: rgba(255,107,53,0.6); font-family: monospace; text-transform: uppercase; margin-bottom: 5px; }
+.success-box-text { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+/* DIVIDER */
+.divider { height: 1px; background: rgba(255,255,255,0.05); margin: 22px 0; }
+
+/* HINT TEXT */
+.hint { font-size: 11px; color: rgba(255,255,255,0.25); font-family: monospace; margin-top: 5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div class="wrap">
+  <!-- HEADER -->
+  <div class="sf-header">
+    <div class="sf-logo">
+      <svg class="sf-logo-icon" width="18" height="18" viewBox="0 0 100 100">
+        <path d="M50 35a15 15 0 1 0 0 30 15 15 0 0 0 0-30zm0 22a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" fill="#FF6B35"/>
+        <path d="M88 42h-5.3a33 33 0 0 0-2.7-6.5l3.7-3.7a3 3 0 0 0 0-4.2L75.4 19a3 3 0 0 0-4.2 0l-3.7 3.7A33 33 0 0 0 61 20V14.7A3 3 0 0 0 58 12H42a3 3 0 0 0-3 2.7V20a33 33 0 0 0-6.5 2.7L28.8 19a3 3 0 0 0-4.2 0L16.3 27.6a3 3 0 0 0 0 4.2l3.7 3.7A33 33 0 0 0 17.3 42H12a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h5.3a33 33 0 0 0 2.7 6.5l-3.7 3.7a3 3 0 0 0 0 4.2L24.6 87a3 3 0 0 0 4.2 0l3.7-3.7A33 33 0 0 0 39 86v5.3a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V86a33 33 0 0 0 6.5-2.7l3.7 3.7a3 3 0 0 0 4.2 0L83.7 78.7a3 3 0 0 0 0-4.2l-3.7-3.7A33 33 0 0 0 82.7 64H88a3 3 0 0 0 3-3V45a3 3 0 0 0-3-3z" fill="#FF6B35" opacity="0.35"/>
+      </svg>
+      <div class="sf-logo-eye">Shift Fitness</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS (hidden on intro/success) -->
+  <div class="prog-wrap" id="prog-wrap" style="display:none">
+    <div class="prog-labels">
+      <div class="prog-step" id="ps-1">You</div>
+      <div class="prog-step" id="ps-2">Body</div>
+      <div class="prog-step" id="ps-3">Lifestyle</div>
+      <div class="prog-step" id="ps-4">Nutrition</div>
+      <div class="prog-step" id="ps-5">Goals</div>
+      <div class="prog-step" id="ps-6">Your Why</div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:16.6%"></div></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="section active" id="sec-intro">
+    <div style="padding-top:20px">
+      <div class="intro-icon">⚙️</div>
+      <div class="intro-title">Let's Build<br>Your <span>Plan.</span></div>
+      <div class="intro-body">Before we get started, I need to know you — your body, your life, your goals. This is how I build something that actually works for you.</div>
+      <div class="intro-pills">
+        <div class="intro-pill">📋 7 sections</div>
+        <div class="intro-pill">⏱ ~5 minutes</div>
+        <div class="intro-pill">🔒 Private</div>
+      </div>
+      <button class="start-btn" onclick="startForm()">Let's Get Started →</button>
+      <div class="intro-note">Your answers go directly to Coach Zach</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: YOU -->
+  <div class="section" id="sec-1">
+    <div class="sec-eyebrow">Section 1 of 6</div>
+    <div class="sec-title">About <span>You</span></div>
+    <div class="sec-sub">Basic info so I know who I'm working with.</div>
+
+    <div class="f-field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="First and last name">
+    </div>
+    <div class="f-field">
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="f-email" placeholder="your@email.com">
+    </div>
+    <div class="f-field">
+      <label>Phone Number</label>
+      <input type="tel" id="f-phone" placeholder="(555) 000-0000">
+    </div>
+    <div class="f-row">
+      <div class="f-field">
+        <label>Age <span class="req">*</span></label>
+        <input type="number" id="f-age" placeholder="e.g. 28">
+      </div>
+      <div class="f-field">
+        <label>Sex</label>
+        <select id="f-sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="prefer_not">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="next-btn full" onclick="goTo(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: BODY & HEALTH -->
+  <div class="section" id="sec-2">
+    <div class="sec-eyebrow">Section 2 of 6</div>
+    <div class="sec-title">Body & <span>Health</span></div>
+    <div class="sec-sub">Current stats and anything I need to know physically.</div>
+
+    <div class="f-row">
+      <div class="f-field">
+        <label>Weight (lbs) <span class="req">*</span></label>
+        <input type="number" id="f-weight" placeholder="e.g. 185">
+      </div>
+      <div class="f-field">
+        <label>Height</label>
+        <input type="text" id="f-height" placeholder="e.g. 5'10">
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>Any injuries or physical limitations? <span class="req">*</span></label>
+      <textarea id="f-injuries" rows="3" placeholder="Bad knees, lower back pain, shoulder issues — be specific. Or type 'None.'"></textarea>
+    </div>
+
+    <div class="f-field">
+      <label>Any medical conditions I should know about?</label>
+      <textarea id="f-medical" rows="2" placeholder="Diabetes, heart condition, high blood pressure, etc. Or type 'None.'"></textarea>
+    </div>
+
+    <div class="f-field">
+      <label>How would you honestly describe your current fitness level?</label>
+      <div class="choices" id="fitness-level">
+        <button class="choice-btn" data-val="never" onclick="selectChoice('fitness-level',this)"><span class="choice-e">🌱</span>Never really trained consistently<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="on_off" onclick="selectChoice('fitness-level',this)"><span class="choice-e">🔄</span>On and off — some experience<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="decent" onclick="selectChoice('fitness-level',this)"><span class="choice-e">📈</span>Decent base, been at it a while<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="athletic" onclick="selectChoice('fitness-level',this)"><span class="choice-e">🏆</span>Athletic — I train hard already<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goTo(1)">←</button>
+      <button class="next-btn" onclick="goTo(3)">Next →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: LIFESTYLE -->
+  <div class="section" id="sec-3">
+    <div class="sec-eyebrow">Section 3 of 6</div>
+    <div class="sec-title">Your <span>Lifestyle</span></div>
+    <div class="sec-sub">Your results happen 23 hours outside the gym. I need to know what we're working with.</div>
+
+    <div class="f-field">
+      <label>What type of job do you have?</label>
+      <div class="choices" id="job-type">
+        <button class="choice-btn" data-val="desk" onclick="selectChoice('job-type',this)"><span class="choice-e">💻</span>Desk job — mostly sitting<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="mixed" onclick="selectChoice('job-type',this)"><span class="choice-e">🚶</span>Mix — some sitting, some moving<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="physical" onclick="selectChoice('job-type',this)"><span class="choice-e">🔧</span>Physical — on my feet all day<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="na" onclick="selectChoice('job-type',this)"><span class="choice-e">📌</span>N/A<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>Average sleep per night</label>
+      <div class="choices" id="sleep">
+        <button class="choice-btn" data-val="under5" onclick="selectChoice('sleep',this)"><span class="choice-e">😵</span>Under 5 hours — rough<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="5to6" onclick="selectChoice('sleep',this)"><span class="choice-e">😴</span>5–6 hours<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="7to8" onclick="selectChoice('sleep',this)"><span class="choice-e">😊</span>7–8 hours<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="over8" onclick="selectChoice('sleep',this)"><span class="choice-e">🌙</span>8+ hours<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>Current stress level</label>
+      <div class="scale-wrap">
+        <div class="scale-btns" id="stress-scale"></div>
+        <div class="scale-labels"><span class="scale-label">Chill</span><span class="scale-label">Maxed out</span></div>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>How often do you drink alcohol?</label>
+      <div class="choices" id="alcohol">
+        <button class="choice-btn" data-val="never" onclick="selectChoice('alcohol',this)"><span class="choice-e">🚫</span>Never / rarely<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="weekends" onclick="selectChoice('alcohol',this)"><span class="choice-e">🍺</span>Weekends only<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="few_week" onclick="selectChoice('alcohol',this)"><span class="choice-e">🥂</span>A few times a week<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="daily" onclick="selectChoice('alcohol',this)"><span class="choice-e">🍷</span>Daily<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goTo(2)">←</button>
+      <button class="next-btn" onclick="goTo(4)">Next →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: NUTRITION -->
+  <div class="section" id="sec-4">
+    <div class="sec-eyebrow">Section 4 of 6</div>
+    <div class="sec-title">Your <span>Nutrition</span></div>
+    <div class="sec-sub">Don't sugarcoat it. The more honest you are, the better plan I can build.</div>
+
+    <div class="f-field">
+      <label>Walk me through a typical day of eating <span class="req">*</span></label>
+      <textarea id="f-typical-day" rows="5" placeholder="Breakfast, lunch, dinner, snacks — be real. Even if it's just coffee and a granola bar."></textarea>
+      <div class="hint">Be as specific as possible. This is the most important nutrition question.</div>
+    </div>
+
+    <div class="f-field">
+      <label>How many meals do you eat per day on average?</label>
+      <div class="choices-grid" id="meals-per-day">
+        <button class="choice-chip" data-val="1-2" onclick="selectChip('meals-per-day',this)">1–2 meals</button>
+        <button class="choice-chip" data-val="3" onclick="selectChip('meals-per-day',this)">3 meals</button>
+        <button class="choice-chip" data-val="4-5" onclick="selectChip('meals-per-day',this)">4–5 meals</button>
+        <button class="choice-chip" data-val="grazing" onclick="selectChip('meals-per-day',this)">I just graze</button>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>Any foods you don't eat or allergies?</label>
+      <input type="text" id="f-allergies" placeholder="Lactose intolerant, no gluten, hate fish, etc. Or 'None.'">
+    </div>
+
+    <div class="f-field">
+      <label>How would you describe your current eating habits?</label>
+      <div class="choices" id="eating-habits">
+        <button class="choice-btn" data-val="bad" onclick="selectChoice('eating-habits',this)"><span class="choice-e">🍕</span>Honestly pretty bad — lots of fast food<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="ok" onclick="selectChoice('eating-habits',this)"><span class="choice-e">🤷</span>Decent but inconsistent<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="good" onclick="selectChoice('eating-habits',this)"><span class="choice-e">🥗</span>Pretty clean, I just need structure<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="great" onclick="selectChoice('eating-habits',this)"><span class="choice-e">💯</span>Dialed in — nutrition is handled<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goTo(3)">←</button>
+      <button class="next-btn" onclick="goTo(5)">Next →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 5: GOALS -->
+  <div class="section" id="sec-5">
+    <div class="sec-eyebrow">Section 5 of 6</div>
+    <div class="sec-title">Your <span>Goals</span></div>
+    <div class="sec-sub">Specific. Real. Measurable. Not just "get in shape."</div>
+
+    <div class="f-field">
+      <label>What is your #1 goal? <span class="req">*</span></label>
+      <div class="choices" id="main-goal">
+        <button class="choice-btn" data-val="fat_loss" onclick="selectChoice('main-goal',this)"><span class="choice-e">🔥</span>Lose weight / burn fat<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="muscle" onclick="selectChoice('main-goal',this)"><span class="choice-e">💪</span>Build muscle / get stronger<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="both" onclick="selectChoice('main-goal',this)"><span class="choice-e">⚡</span>Both — body recomp<span class="choice-chk">✓</span></button>
+        <button class="choice-btn" data-val="health" onclick="selectChoice('main-goal',this)"><span class="choice-e">✨</span>Just feel better / be healthier<span class="choice-chk">✓</span></button>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>Specific target — put a number on it <span class="req">*</span></label>
+      <input type="text" id="f-specific-goal" placeholder="Lose 20 lbs, bench 225, run a 5K, etc.">
+    </div>
+
+    <div class="f-field">
+      <label>By when? Give me a deadline.</label>
+      <input type="text" id="f-deadline" placeholder="e.g. By June, before summer, 3 months, etc.">
+    </div>
+
+    <div class="f-field">
+      <label>How many days per week can you realistically train?</label>
+      <div class="choices-grid" id="days-per-week">
+        <button class="choice-chip" data-val="2" onclick="selectChip('days-per-week',this)">2 days</button>
+        <button class="choice-chip" data-val="3" onclick="selectChip('days-per-week',this)">3 days</button>
+        <button class="choice-chip" data-val="4" onclick="selectChip('days-per-week',this)">4 days</button>
+        <button class="choice-chip" data-val="5+" onclick="selectChip('days-per-week',this)">5+ days</button>
+      </div>
+    </div>
+
+    <div class="f-field">
+      <label>What has stopped you before? <span class="req">*</span></label>
+      <textarea id="f-stopped" rows="3" placeholder="Time, motivation, injuries, not knowing what to do, life got busy — be real."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goTo(4)">←</button>
+      <button class="next-btn" onclick="goTo(6)">Next →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 6: THE WHY -->
+  <div class="section" id="sec-6">
+    <div class="sec-eyebrow">Section 6 of 6</div>
+    <div class="sec-title">Your <span>Why</span></div>
+    <div class="sec-sub">This is the most important question. I'm not looking for the surface answer.</div>
+
+    <div class="f-field">
+      <label>Why does this actually matter to you right now? <span class="req">*</span></label>
+      <textarea id="f-why" rows="6" placeholder="Not just 'I want to lose weight.' Why does it matter to YOU? What changes when you get there? What does your life look like? Write it out."></textarea>
+      <div class="hint">Take your time with this one. The more real it is, the better we work together.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="f-field">
+      <label>Anything else I should know going into this?</label>
+      <textarea id="f-other" rows="3" placeholder="Weird schedule, past experiences with coaching, anything at all."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goTo(5)">←</button>
+      <button class="next-btn" id="submit-btn" onclick="submitForm()">Submit →</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-wrap" id="success-wrap">
+    <div class="success-icon">⚙️</div>
+    <div class="success-title">You're <span>Locked In.</span></div>
+    <div class="success-body">Coach Zach has your intake. Expect to hear back within 24 hours to set up your first session.</div>
+    <div class="success-box">
+      <div class="success-box-label">What Happens Next</div>
+      <div class="success-box-text">Coach Zach reviews your intake → reaches out to schedule your first call → we build your custom plan together.</div>
+    </div>
+    <div class="success-box">
+      <div class="success-box-label">Remember</div>
+      <div class="success-box-text">The world's not gonna shift itself. You just took the first step.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSection = 0;
+const TOTAL = 6;
+const choices = {};
+
+function startForm() {
+  document.getElementById('sec-intro').classList.remove('active');
+  document.getElementById('prog-wrap').style.display = 'block';
+  currentSection = 1;
+  document.getElementById('sec-1').classList.add('active');
+  updateProgress(1);
+  window.scrollTo(0, 0);
+
+  // Build stress scale
+  const s = document.getElementById('stress-scale');
+  for(let i = 1; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.className = 'scale-btn';
+    b.textContent = i;
+    b.dataset.val = i;
+    b.onclick = () => {
+      document.querySelectorAll('#stress-scale .scale-btn').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      choices['stress'] = i;
+    };
+    s.appendChild(b);
+  }
+}
+
+function goTo(n) {
+  document.getElementById('sec-' + currentSection).classList.remove('active');
+  currentSection = n;
+  document.getElementById('sec-' + n).classList.add('active');
+  updateProgress(n);
+  window.scrollTo(0, 0);
+}
+
+function updateProgress(n) {
+  document.getElementById('prog-fill').style.width = `${(n / TOTAL) * 100}%`;
+  for(let i = 1; i <= TOTAL; i++) {
+    const el = document.getElementById('ps-' + i);
+    if(i < n) { el.className = 'prog-step done'; }
+    else if(i === n) { el.className = 'prog-step active'; }
+    else { el.className = 'prog-step'; }
+  }
+}
+
+function selectChoice(groupId, btn) {
+  document.querySelectorAll('#' + groupId + ' .choice-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  choices[groupId] = btn.dataset.val;
+}
+
+function selectChip(groupId, btn) {
+  document.querySelectorAll('#' + groupId + ' .choice-chip').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  choices[groupId] = btn.dataset.val;
+}
+
+async function submitForm() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const why = document.getElementById('f-why').value.trim();
+
+  if(!name || !email || !why) {
+    alert('Please fill in your name, email, and your Why before submitting.');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+
+  const data = {
+    name,
+    email,
+    phone: document.getElementById('f-phone').value,
+    age: document.getElementById('f-age').value,
+    sex: document.getElementById('f-sex').value,
+    weight: document.getElementById('f-weight').value,
+    height: document.getElementById('f-height').value,
+    injuries: document.getElementById('f-injuries').value,
+    medical: document.getElementById('f-medical').value,
+    fitness_level: choices['fitness-level'] || 'not answered',
+    job_type: choices['job-type'] || 'not answered',
+    sleep: choices['sleep'] || 'not answered',
+    stress_level: choices['stress'] || 'not answered',
+    alcohol: choices['alcohol'] || 'not answered',
+    typical_day_eating: document.getElementById('f-typical-day').value,
+    meals_per_day: choices['meals-per-day'] || 'not answered',
+    allergies: document.getElementById('f-allergies').value,
+    eating_habits: choices['eating-habits'] || 'not answered',
+    main_goal: choices['main-goal'] || 'not answered',
+    specific_goal: document.getElementById('f-specific-goal').value,
+    deadline: document.getElementById('f-deadline').value,
+    days_per_week: choices['days-per-week'] || 'not answered',
+    what_stopped_before: document.getElementById('f-stopped').value,
+    the_why: why,
+    anything_else: document.getElementById('f-other').value,
+  };
+
+  try {
+    const res = await fetch('https://formspree.io/f/mvzdoblz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if(res.ok) {
+      document.getElementById('sec-6').classList.remove('active');
+      document.getElementById('prog-wrap').style.display = 'none';
+      document.getElementById('success-wrap').style.display = 'block';
+      window.scrollTo(0, 0);
+    } else {
+      alert('Something went wrong. Please try again.');
+      btn.textContent = 'Submit →';
+      btn.disabled = false;
+    }
+  } catch(e) {
+    alert('Network error. Please check your connection and try again.');
+    btn.textContent = 'Submit →';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
